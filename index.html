@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>นโยบายความเป็นส่วนตัว · สะสมบุญ (Merit Tracker)</title>
+<meta name="description" content="นโยบายความเป็นส่วนตัวของแอปสะสมบุญ — เก็บข้อมูลในเครื่องเท่านั้น ไม่มีโฆษณา ไม่ส่งข้อมูลออก">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#2B3563;
+    --indigo-deep:#1E2547;
+    --indigo-soft:#3A4576;
+    --gold:#BCA86A;
+    --gold-soft:#D8C893;
+    --cream:#FBF7EF;
+    --paper:#FFFFFF;
+    --lotus:#D98BA8;
+    --celadon:#A7C0AE;
+    --ink:#3B3A37;
+    --ink-soft:#6B6960;
+    --line:#ECE6D8;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:'Sarabun',system-ui,sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    font-size:17.5px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- language toggle visibility ---- */
+  .en{display:none}
+  body.show-en .th{display:none}
+  body.show-en .en{display:revert}
+
+  /* ===== masthead ===== */
+  .masthead{
+    background:linear-gradient(165deg,var(--indigo) 0%,var(--indigo-deep) 100%);
+    color:#fff;
+    text-align:center;
+    padding:54px 24px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .emblem{width:104px;height:104px;margin:0 auto 22px;display:block}
+  .masthead .brand{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    font-size:15px;
+    letter-spacing:.18em;
+    color:var(--gold-soft);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .masthead h1{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    font-size:34px;
+    line-height:1.25;
+    margin-bottom:6px;
+  }
+  .masthead h1 .en,.masthead h1 .th{display:block}
+  .masthead .tagline{
+    color:rgba(255,255,255,.72);
+    font-size:16px;
+    font-weight:300;
+    margin-top:4px;
+  }
+  .updated{
+    margin-top:20px;
+    font-size:13.5px;
+    color:rgba(255,255,255,.6);
+    letter-spacing:.02em;
+  }
+
+  /* language buttons */
+  .langbar{
+    display:inline-flex;
+    gap:4px;
+    margin-top:26px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(188,168,106,.4);
+    border-radius:999px;
+    padding:4px;
+  }
+  .langbar button{
+    font-family:'Sarabun',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    color:rgba(255,255,255,.7);
+    background:transparent;
+    border:none;
+    border-radius:999px;
+    padding:7px 18px;
+    cursor:pointer;
+    transition:background .18s,color .18s;
+  }
+  .langbar button[aria-pressed="true"]{
+    background:var(--gold);
+    color:var(--indigo-deep);
+    font-weight:600;
+  }
+  .langbar button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+
+  /* ===== layout ===== */
+  .wrap{max-width:740px;margin:0 auto;padding:0 22px 64px}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:30px 30px 28px;
+    margin-top:22px;
+    box-shadow:0 1px 2px rgba(43,53,99,.04);
+  }
+  .card:first-of-type{margin-top:-32px;position:relative;z-index:2}
+
+  h2{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    font-size:21px;
+    color:var(--indigo);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:11px;
+  }
+  h2::before{
+    content:"";
+    flex:none;
+    width:9px;height:9px;
+    border-radius:50% 50% 50% 0;
+    background:var(--lotus);
+    transform:rotate(45deg);
+  }
+  h3{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    font-size:16px;
+    color:var(--indigo-soft);
+    margin:18px 0 6px;
+  }
+  p{margin-bottom:12px}
+  p:last-child{margin-bottom:0}
+  a{color:var(--indigo-soft);font-weight:500;text-decoration:none;border-bottom:1px solid rgba(58,69,118,.3)}
+  a:hover{color:var(--indigo);border-bottom-color:var(--indigo)}
+  a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:2px}
+  strong{font-weight:600;color:var(--indigo)}
+
+  /* highlight box */
+  .note{
+    background:linear-gradient(180deg,#FCFAF3,#F7F2E6);
+    border:1px solid var(--line);
+    border-left:4px solid var(--gold);
+    border-radius:12px;
+    padding:18px 20px;
+    margin:18px 0 6px;
+  }
+  .note .lead{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    color:var(--indigo);
+    font-size:16px;
+    margin-bottom:4px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .note p{margin-bottom:0;color:var(--ink-soft);font-size:16px}
+
+  /* no-ads banner */
+  .banner{
+    background:linear-gradient(135deg,var(--indigo) 0%,var(--indigo-soft) 100%);
+    color:#fff;
+    border-radius:16px;
+    padding:24px 26px;
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .banner .ic{flex:none;width:42px;height:42px}
+  .banner .bigword{
+    font-family:'Mitr',sans-serif;
+    font-weight:500;
+    font-size:19px;
+    margin-bottom:2px;
+  }
+  .banner .sub{font-size:15px;font-weight:300;color:rgba(255,255,255,.8)}
+
+  /* table */
+  .tablewrap{overflow-x:auto;margin:14px 0 4px;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:440px}
+  thead th{
+    background:var(--indigo);
+    color:#fff;
+    font-family:'Mitr',sans-serif;
+    font-weight:400;
+    text-align:left;
+    padding:11px 14px;
+    font-size:14.5px;
+  }
+  thead th:first-child{border-radius:9px 0 0 0}
+  thead th:last-child{border-radius:0 9px 0 0}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:nth-child(even){background:#FCFAF4}
+  tbody tr:last-child td{border-bottom:none}
+  .tag{
+    display:inline-block;
+    font-size:13px;
+    font-weight:600;
+    padding:2px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .tag.local{background:rgba(167,192,174,.28);color:#3F6B4E}
+  .tag.third{background:rgba(188,168,106,.26);color:#7A6A2E}
+
+  /* don't-collect list */
+  .nolist{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .nolist li{
+    font-size:15px;
+    background:#FAF6EC;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 14px;
+    color:var(--ink-soft);
+  }
+  .nolist li::before{content:"✕ ";color:var(--lotus);font-weight:700}
+
+  /* contact */
+  .contact{
+    text-align:center;
+    background:linear-gradient(180deg,#FCFAF3,#F7F2E6);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:30px 24px;
+    margin-top:22px;
+  }
+  .contact h2{justify-content:center}
+  .contact h2::before{display:none}
+  .contact .mail{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'Mitr',sans-serif;
+    font-size:18px;
+    font-weight:500;
+    color:var(--indigo);
+    border-bottom:2px solid var(--gold);
+    padding-bottom:2px;
+  }
+  .contact .mail:hover{color:var(--indigo-deep)}
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    padding:28px 22px 40px;
+    border-top:1px solid var(--line);
+    margin-top:36px;
+  }
+  footer .lotus-mark{color:var(--lotus);font-size:15px}
+
+  @media (max-width:560px){
+    body{font-size:17px}
+    .masthead{padding:44px 20px 52px}
+    .masthead h1{font-size:28px}
+    .card{padding:24px 20px}
+    .banner{flex-direction:column;text-align:center;gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body class="show-th">
+
+<header class="masthead">
+  <svg class="emblem" viewBox="0 0 120 120" role="img" aria-label="โลโก้สะสมบุญ ดอกบัวขาวและจันทร์เสี้ยว">
+    <circle cx="60" cy="60" r="54" fill="#232C52" stroke="#BCA86A" stroke-width="2.5"/>
+
+    <!-- stars (4-point diamonds) -->
+    <path d="M40 36 L41.6 39.4 L45 41 L41.6 42.6 L40 46 L38.4 42.6 L35 41 L38.4 39.4 Z" fill="#D8C893"/>
+    <path d="M49 30 L50 32.2 L52.2 33 L50 33.8 L49 36 L48 33.8 L45.8 33 L48 32.2 Z" fill="#D8C893"/>
+
+    <!-- crescent moon, top-right -->
+    <g>
+      <circle cx="83" cy="36" r="9.5" fill="#E9DEBE"/>
+      <circle cx="86.5" cy="34" r="8.2" fill="#232C52"/>
+    </g>
+
+    <!-- lotus, full-bloom rounded petals (symmetric) -->
+    <g transform="translate(60,70)">
+      <path d="M0.0,-0.0 C1.9,16.7 -7.4,25.2 -15.0,26.0 C-18.1,19.0 -15.4,6.7 0.0,-0.0 Z" fill="#D9D2C4"/>
+      <path d="M-0.0,0.0 C15.4,6.7 18.1,19.0 15.0,26.0 C7.4,25.2 -1.9,16.7 -0.0,0.0 Z" fill="#D9D2C4"/>
+      <path d="M0.0,-0.0 C-10.7,13.0 -23.2,12.2 -29.1,7.3 C-26.2,0.2 -15.5,-6.4 0.0,-0.0 Z" fill="#ECE6DA"/>
+      <path d="M-0.0,0.0 C15.5,-6.4 26.2,0.2 29.1,7.3 C23.2,12.2 10.7,13.0 -0.0,0.0 Z" fill="#ECE6DA"/>
+      <path d="M0.0,0.0 C-16.8,3.5 -26.6,-5.1 -28.3,-12.6 C-21.6,-16.4 -8.7,-14.8 0.0,0.0 Z" fill="#F4F0E7"/>
+      <path d="M0.0,0.0 C8.7,-14.8 21.6,-16.4 28.3,-12.6 C26.6,-5.1 16.8,3.5 0.0,0.0 Z" fill="#F4F0E7"/>
+      <path d="M0.0,0.0 C-15.7,-7.2 -19.4,-19.9 -17.0,-27.1 C-9.4,-26.2 0.4,-17.2 0.0,0.0 Z" fill="#FBF9F3"/>
+      <path d="M0.0,0.0 C-0.4,-17.2 9.4,-26.2 17.0,-27.1 C19.4,-19.9 15.7,-7.2 0.0,0.0 Z" fill="#FBF9F3"/>
+      <path d="M0.0,0.0 C-9.0,-15.3 -5.6,-28.9 0.0,-34.0 C5.6,-28.9 9.0,-15.3 0.0,0.0 Z" fill="#FFFFFF"/>
+      <!-- gold center -->
+      <circle cx="0" cy="-4" r="5" fill="#C7A94E"/>
+      <circle cx="0" cy="-4" r="2.3" fill="#E9DEBE"/>
+    </g>
+  </svg>
+
+  <div class="brand">Endless Future Studio</div>
+  <h1>
+    <span class="th">สะสมบุญ</span>
+    <span class="en">สะสมบุญ — Merit Tracker</span>
+  </h1>
+  <p class="tagline">
+    <span class="th">นโยบายความเป็นส่วนตัว</span>
+    <span class="en">Privacy Policy</span>
+  </p>
+  <p class="updated">
+    <span class="th">อัปเดตล่าสุด: 28 มิถุนายน 2026</span>
+    <span class="en">Last updated: June 28, 2026</span>
+  </p>
+
+  <div class="langbar" role="group" aria-label="เลือกภาษา / Choose language">
+    <button id="btn-th" aria-pressed="true">ไทย</button>
+    <button id="btn-en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Overview -->
+  <section class="card">
+    <h2><span class="th">ภาพรวม</span><span class="en">Overview</span></h2>
+    <p class="th">แอป <strong>“สะสมบุญ”</strong> (“แอป”) พัฒนาโดย Endless Future Studio ดำเนินการโดย Endless Future Company Limited (“เรา”) แอปนี้ช่วยให้คุณบันทึกการทำบุญและดูปฏิทินวันพระ เราให้ความสำคัญกับความเป็นส่วนตัวของคุณอย่างยิ่ง นโยบายนี้อธิบายว่าแอปจัดการกับข้อมูลของคุณอย่างไร</p>
+    <p class="en">The app <strong>“สะสมบุญ — Merit Tracker”</strong> (“App”) is developed by Endless Future Studio, operated by Endless Future Company Limited (“we”, “us”). The App helps you record merit-making and view the Buddhist holy-day calendar. We deeply value your privacy. This policy explains how the App handles your information.</p>
+  </section>
+
+  <!-- No ads banner -->
+  <section class="banner" aria-label="ไม่มีโฆษณา">
+    <svg class="ic" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="#D8C893" stroke-width="2.5"/>
+      <path d="M14 14 L34 34 M34 14 L14 34" stroke="#D8C893" stroke-width="0" />
+      <path d="M16 24a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="13" y1="35" x2="35" y2="13" stroke="#D98BA8" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="bigword"><span class="th">ไม่มีโฆษณา · ไม่ติดตามคุณ</span><span class="en">No ads · No tracking</span></div>
+      <div class="sub"><span class="th">แอปนี้ไม่มีโฆษณา ไม่มี Advertising ID และไม่ติดตามพฤติกรรมการใช้งานของคุณ</span><span class="en">This App shows no ads, uses no Advertising ID, and does not track your usage behavior.</span></div>
+    </div>
+  </section>
+
+  <!-- Data we collect -->
+  <section class="card">
+    <h2><span class="th">ข้อมูลที่เราเก็บรวบรวม</span><span class="en">Information We Collect</span></h2>
+
+    <div class="note">
+      <div class="lead">🔒 <span class="th">หลักการสำคัญ</span><span class="en">Key Principle</span></div>
+      <p class="th">ข้อมูลของคุณทั้งหมดถูกเก็บ <strong>ในเครื่องของคุณเท่านั้น (Local Storage)</strong> เราไม่มีเซิร์ฟเวอร์ และไม่ส่งข้อมูลส่วนตัวของคุณออกไปที่ใด</p>
+      <p class="en">All your data is stored <strong>locally on your device only (Local Storage)</strong>. We have no servers and do not transmit your personal data anywhere.</p>
+    </div>
+
+    <div class="tablewrap th">
+      <table>
+        <thead><tr><th>ประเภทข้อมูล</th><th>รายละเอียด</th><th>การเก็บ</th></tr></thead>
+        <tbody>
+          <tr><td>บันทึกการทำบุญ</td><td>ประเภทบุญ วันที่ รายละเอียด และดอกบัวบุญที่สะสม</td><td><span class="tag local">ในเครื่อง</span></td></tr>
+          <tr><td>วันสำคัญส่วนตัว</td><td>วันครบรอบหรือวันสำคัญที่คุณบันทึกเอง</td><td><span class="tag local">ในเครื่อง</span></td></tr>
+          <tr><td>การตั้งค่าแอป</td><td>ธีมสระบัว ขนาดตัวอักษร ภาษา</td><td><span class="tag local">ในเครื่อง</span></td></tr>
+          <tr><td>สถานะการซื้อ Pro</td><td>สถานะการปลดล็อก Pro (ผ่าน Google Play)</td><td><span class="tag third">บุคคลที่สาม</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap en">
+      <table>
+        <thead><tr><th>Data Type</th><th>Details</th><th>Storage</th></tr></thead>
+        <tbody>
+          <tr><td>Merit records</td><td>Merit type, date, notes, and accumulated merit lotuses</td><td><span class="tag local">On device</span></td></tr>
+          <tr><td>Personal key dates</td><td>Anniversaries or special dates you add yourself</td><td><span class="tag local">On device</span></td></tr>
+          <tr><td>App settings</td><td>Pond theme, font size, language</td><td><span class="tag local">On device</span></td></tr>
+          <tr><td>Pro purchase status</td><td>Pro unlock status (via Google Play)</td><td><span class="tag third">Third party</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Auto Backup -->
+  <section class="card">
+    <h2><span class="th">การสำรองข้อมูลอัตโนมัติ</span><span class="en">Automatic Backup</span></h2>
+    <p class="th">ระบบ <strong>Android Auto Backup</strong> ของ Google อาจสำรองข้อมูลในเครื่องของแอปขึ้น <strong>Google Drive ส่วนตัวของคุณ</strong> โดยอัตโนมัติ เพื่อให้คุณกู้คืนข้อมูลได้เมื่อเปลี่ยนเครื่องหรือติดตั้งแอปใหม่ ข้อมูลสำรองนี้อยู่ในบัญชี Google ของคุณเอง <strong>เราไม่สามารถเข้าถึง อ่าน หรือกู้คืนข้อมูลสำรองนี้ได้</strong> คุณสามารถปิดการสำรองหรือลบข้อมูลสำรองได้ในการตั้งค่า Google ของอุปกรณ์</p>
+    <p class="en">Google’s <strong>Android Auto Backup</strong> may automatically back up the App’s on-device data to <strong>your own Google Drive</strong>, so you can restore it when changing devices or reinstalling the App. This backup resides in your own Google account. <strong>We cannot access, read, or recover this backup.</strong> You may turn off backups or delete the backup in your device’s Google settings.</p>
+  </section>
+
+  <!-- Third party -->
+  <section class="card">
+    <h2><span class="th">บริการจากบุคคลที่สาม</span><span class="en">Third-Party Services</span></h2>
+    <p class="th">แอปใช้บริการจากบุคคลที่สามเพียงรายการเดียว ซึ่งมีนโยบายความเป็นส่วนตัวของตนเอง:</p>
+    <p class="en">The App uses only one third-party service, which has its own privacy policy:</p>
+
+    <h3><span class="th">Google Play Billing (การซื้อในแอป)</span><span class="en">Google Play Billing (In-App Purchases)</span></h3>
+    <p class="th">ใช้สำหรับการซื้อเพื่อปลดล็อก Pro การชำระเงินทั้งหมดดำเนินการผ่าน Google Play <strong>เราไม่เก็บข้อมูลบัตรเครดิตหรือข้อมูลทางการเงินใด ๆ</strong> ดูเพิ่มเติมที่ <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัวของ Google</a></p>
+    <p class="en">Used for purchasing the Pro unlock. All payments are processed through Google Play. <strong>We do not collect any credit card or financial information.</strong> See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> for details.</p>
+  </section>
+
+  <!-- Don't collect -->
+  <section class="card">
+    <h2><span class="th">สิ่งที่เราไม่เก็บ</span><span class="en">Information We Do NOT Collect</span></h2>
+    <p class="th">เราขอยืนยันว่าแอปนี้ <strong>ไม่เก็บ</strong> ข้อมูลต่อไปนี้:</p>
+    <p class="en">We confirm that this App <strong>does not collect</strong> the following:</p>
+    <ul class="nolist th">
+      <li>ชื่อ-นามสกุล</li><li>อีเมล</li><li>เบอร์โทรศัพท์</li><li>ตำแหน่งที่ตั้ง (GPS)</li><li>รูปภาพหรือไฟล์ส่วนตัว</li><li>รายชื่อผู้ติดต่อ</li><li>ข้อมูลทางการเงิน</li><li>Advertising ID</li>
+    </ul>
+    <ul class="nolist en">
+      <li>Real name</li><li>Email address</li><li>Phone number</li><li>Location (GPS)</li><li>Photos or personal files</li><li>Contacts</li><li>Financial information</li><li>Advertising ID</li>
+    </ul>
+  </section>
+
+  <!-- Security -->
+  <section class="card">
+    <h2><span class="th">ความปลอดภัยของข้อมูล</span><span class="en">Data Security</span></h2>
+    <p class="th">เนื่องจากข้อมูลทั้งหมดเก็บอยู่ในเครื่องของคุณ ข้อมูลจะถูกลบเมื่อคุณถอนการติดตั้งแอปหรือล้างข้อมูลแอป (ยกเว้นข้อมูลสำรองใน Google Drive ของคุณ หากเปิดใช้งานไว้) เราไม่สามารถเข้าถึงหรือกู้คืนข้อมูลในเครื่องของคุณได้</p>
+    <p class="en">Since all data is stored on your device, it is deleted when you uninstall the App or clear its data (except the backup in your own Google Drive, if enabled). We cannot access or recover the data on your device.</p>
+  </section>
+
+  <!-- Children -->
+  <section class="card">
+    <h2><span class="th">เด็กและเยาวชน</span><span class="en">Children’s Privacy</span></h2>
+    <p class="th">แอปนี้ออกแบบมาสำหรับผู้ใช้ทั่วไป ไม่ได้มุ่งเป้าไปที่เด็กอายุต่ำกว่า 13 ปี และเราไม่ได้ตั้งใจเก็บข้อมูลส่วนบุคคลจากเด็ก หากคุณเป็นผู้ปกครองและพบว่าบุตรหลานให้ข้อมูลส่วนบุคคลแก่เรา กรุณาติดต่อเราเพื่อดำเนินการลบ</p>
+    <p class="en">This App is designed for general users and is not directed at children under the age of 13. We do not intentionally collect personal information from children. If you are a parent and find that your child has provided personal information, please contact us so we can remove it.</p>
+  </section>
+
+  <!-- Your rights -->
+  <section class="card">
+    <h2><span class="th">สิทธิ์ของคุณ</span><span class="en">Your Rights</span></h2>
+    <p class="th">คุณสามารถลบข้อมูลทั้งหมดได้ตลอดเวลา โดยล้างข้อมูลแอปในการตั้งค่าอุปกรณ์ หรือถอนการติดตั้งแอป และจัดการข้อมูลสำรองได้ในการตั้งค่า Google ของคุณ</p>
+    <p class="en">You can delete all your data at any time by clearing the App’s data in your device settings or uninstalling the App, and you can manage your backup in your Google settings.</p>
+  </section>
+
+  <!-- Changes -->
+  <section class="card">
+    <h2><span class="th">การเปลี่ยนแปลงนโยบาย</span><span class="en">Changes to This Policy</span></h2>
+    <p class="th">เราอาจปรับปรุงนโยบายนี้เป็นครั้งคราว การเปลี่ยนแปลงจะมีผลทันทีเมื่อเผยแพร่บนหน้านี้ เราแนะนำให้ตรวจสอบนโยบายเป็นระยะ</p>
+    <p class="en">We may update this policy from time to time. Changes take effect immediately upon publication on this page. We recommend reviewing it periodically.</p>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact">
+    <h2>📬 <span class="th">ติดต่อเรา</span><span class="en">Contact Us</span></h2>
+    <p class="th">หากมีคำถามเกี่ยวกับนโยบายความเป็นส่วนตัว ติดต่อได้ที่</p>
+    <p class="en">If you have questions about this privacy policy, contact us at</p>
+    <a class="mail" href="mailto:endlessfuture.dev@gmail.com">endlessfuture.dev@gmail.com</a>
+  </section>
+
+</main>
+
+<footer>
+  <span class="lotus-mark">✿</span><br>
+  © 2026 Endless Future Company Limited<br>
+  <span class="th">สะสมบุญ (Merit Tracker)</span><span class="en">สะสมบุญ — Merit Tracker</span>
+</footer>
+
+<script>
+  (function(){
+    var body=document.body;
+    var bTh=document.getElementById('btn-th');
+    var bEn=document.getElementById('btn-en');
+    function set(lang){
+      var en=lang==='en';
+      body.classList.toggle('show-en',en);
+      body.classList.toggle('show-th',!en);
+      document.documentElement.lang=en?'en':'th';
+      bEn.setAttribute('aria-pressed',en?'true':'false');
+      bTh.setAttribute('aria-pressed',en?'false':'true');
+    }
+    bTh.addEventListener('click',function(){set('th')});
+    bEn.addEventListener('click',function(){set('en')});
+  })();
+</script>
+</body>
+</html>
